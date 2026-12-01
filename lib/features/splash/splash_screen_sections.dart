@@ -8,23 +8,11 @@ extension _SplashScreenSections on _SplashScreenState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Logo placeholder (purple circle + mask icon)
-            Container(
+            Image.asset(
+              'assets/images/logo.png',
               width: 120,
               height: 120,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Color(0xFF5A2EBE), Color(0xFF9B6DFF)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: const Icon(
-                Icons.masks_outlined,
-                color: Colors.white,
-                size: 56,
-              ),
+              semanticLabel: 'MystMe',
             ),
             const SizedBox(height: 16),
             const Text(
@@ -32,7 +20,7 @@ extension _SplashScreenSections on _SplashScreenState {
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF5A2EBE),
+                color: Color(0xFF512D89),
               ),
             ),
             const SizedBox(height: 32),
