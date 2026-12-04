@@ -18,10 +18,12 @@ class _FakeAuthNotifier extends AuthNotifier {
 
   bool createAnonymousIdentityCalled = false;
   bool failCreateAnonymousIdentity = false;
+  int createAnonymousIdentityCalls = 0;
 
   @override
   Future<void> createAnonymousIdentity() async {
     createAnonymousIdentityCalled = true;
+    createAnonymousIdentityCalls++;
     if (failCreateAnonymousIdentity) {
       state = const AuthState(
         error: 'Impossible de preparer ton identite pour le moment.',
@@ -87,6 +89,28 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Reessayer'), findsOneWidget);
+    });
+
+    testWidgets('does not retry in a loop when the server is unreachable',
+        (tester) async {
+      final notifier = _FakeAuthNotifier(const AuthState());
+      notifier.failCreateAnonymousIdentity = true;
+
+      await tester.pumpWidget(_buildIdentityApp(notifier));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump();
+      }
+
+      expect(notifier.createAnonymousIdentityCalls, 1);
+      expect(find.text('Reessayer'), findsOneWidget);
+
+      notifier.failCreateAnonymousIdentity = false;
+      await tester.tap(find.text('Reessayer'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(notifier.createAnonymousIdentityCalls, 2);
+      expect(find.text('Ton identité est prête'), findsOneWidget);
     });
 
     testWidgets('recovers missing identity automatically', (tester) async {

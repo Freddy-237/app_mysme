@@ -29,6 +29,13 @@ abstract class Helpers {
     );
   }
 
+  /// A secure connection that fails its certificate check almost always means
+  /// a filtering network (school / company Wi-Fi) is intercepting the traffic.
+  static const _blockedNetworkMessage =
+      'Connexion sécurisée impossible : ce réseau (Wi-Fi d\'école ou '
+      'd\'entreprise, par exemple) bloque MystMe. Essaie avec un autre '
+      'Wi-Fi ou en 4G.';
+
   static String friendlyErrorMessage(
     Object error, {
     String fallback = 'Une erreur est survenue. Réessaie dans un instant.',
@@ -63,6 +70,10 @@ abstract class Helpers {
     }
 
     if (error is DioException) {
+      if (error.type == DioExceptionType.badCertificate ||
+          error.error is HandshakeException) {
+        return _blockedNetworkMessage;
+      }
       switch (error.type) {
         case DioExceptionType.connectionTimeout:
         case DioExceptionType.receiveTimeout:
@@ -80,6 +91,10 @@ abstract class Helpers {
           }
           break;
       }
+    }
+
+    if (error is HandshakeException) {
+      return _blockedNetworkMessage;
     }
 
     if (error is SocketException) {
