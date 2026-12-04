@@ -6,6 +6,9 @@ extension _DiscussionsPageRealtime on _DiscussionsPageState {
   void _startVisibleRefresh() {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      // The page stays alive behind the other tabs: only poll while it is
+      // the tab on screen (the WebSocket keeps the list updated otherwise).
+      if (!mounted || !TickerMode.valuesOf(context).enabled) return;
       _refreshVisibleConversations();
     });
   }
