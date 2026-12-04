@@ -3,6 +3,7 @@ import 'package:mysme/features/splash/splash_screen.dart';
 import 'package:mysme/features/onboarding/onboarding_screen.dart';
 import 'package:mysme/features/identity/identity_screen.dart';
 import 'package:mysme/features/home/home_screen.dart';
+import 'package:mysme/features/home/widgets/main_tab_shell.dart';
 import 'package:mysme/features/discussions/discussions_page.dart';
 import 'package:mysme/features/chat/chat_screen.dart';
 import 'package:mysme/features/deeplink/deeplink_welcome_screen.dart';
@@ -44,15 +45,30 @@ final GoRouter appRouter = GoRouter(
       name: 'identity',
       builder: (context, state) => const IdentityScreen(),
     ),
-    GoRoute(
-      path: RoutePaths.home,
-      name: 'home',
-      builder: (context, state) => const HomeScreen(),
-    ),
-    GoRoute(
-      path: RoutePaths.discussions,
-      name: 'discussions',
-      builder: (context, state) => const DiscussionsPage(),
+    // The three main tabs share one bottom bar. NoTransitionPage: switching
+    // tabs swaps the content instantly instead of sliding a new page in.
+    ShellRoute(
+      builder: (context, state, child) => MainTabShell(child: child),
+      routes: [
+        GoRoute(
+          path: RoutePaths.home,
+          name: 'home',
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: HomeScreen()),
+        ),
+        GoRoute(
+          path: RoutePaths.discussions,
+          name: 'discussions',
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: DiscussionsPage()),
+        ),
+        GoRoute(
+          path: RoutePaths.settings,
+          name: 'settings',
+          pageBuilder: (context, state) =>
+              const NoTransitionPage(child: SettingsPage()),
+        ),
+      ],
     ),
     GoRoute(
       path: RoutePaths.chat,
@@ -65,15 +81,17 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: RoutePaths.deepLinkWelcome,
       name: 'deeplink-welcome',
+      // Without a conversation there is nothing to welcome to: go to the
+      // home tab (with its bottom bar).
+      redirect: (context, state) =>
+          (state.uri.queryParameters['conversationId'] ?? '').isEmpty
+              ? RoutePaths.home
+              : null,
       builder: (context, state) {
         final conversationId =
             state.uri.queryParameters['conversationId'] ?? '';
         final pseudo = state.uri.queryParameters['pseudo'];
         final targetName = state.uri.queryParameters['target'];
-
-        if (conversationId.isEmpty) {
-          return const HomeScreen();
-        }
 
         return DeepLinkWelcomeScreen(
           conversationId: conversationId,
@@ -96,11 +114,6 @@ final GoRouter appRouter = GoRouter(
       path: RoutePaths.sessionRecovery,
       name: 'session-recovery',
       builder: (context, state) => const SessionRecoveryScreen(),
-    ),
-    GoRoute(
-      path: RoutePaths.settings,
-      name: 'settings',
-      builder: (context, state) => const SettingsPage(),
     ),
   ],
 );

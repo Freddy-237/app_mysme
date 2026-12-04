@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:motion_tab_bar/MotionTabBarController.dart';
 import 'package:mysme/core/config/monetization.dart';
 import 'package:mysme/core/providers/auth_provider.dart';
 import 'package:mysme/core/providers/conversation_provider.dart';
@@ -13,7 +12,6 @@ import 'package:mysme/core/services/offline_queue_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mysme/core/theme/app_colors.dart';
 import 'package:mysme/core/utils/helpers.dart';
-import 'package:mysme/features/home/widgets/custom_bottom_nav.dart';
 import 'package:mysme/features/settings/privacy_policy.dart';
 
 part 'settings_page_actions.dart';
@@ -28,31 +26,13 @@ class SettingsPage extends ConsumerStatefulWidget {
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends ConsumerState<SettingsPage>
-    with TickerProviderStateMixin {
-  late MotionTabBarController _tabController;
+class _SettingsPageState extends ConsumerState<SettingsPage> {
   bool _isSavingNotifications = false;
   bool _isDeletingAccount = false;
 
   void _setDeletingAccount(bool value) {
     if (!mounted) return;
     setState(() => _isDeletingAccount = value);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = MotionTabBarController(
-      initialIndex: 2,
-      length: 3,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
   }
 
   Future<void> _saveNotificationPref(bool value) async {
@@ -193,17 +173,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
             ),
           ),
         ],
-      ),
-      bottomNavigationBar: buildMotionTabBar(
-        controller: _tabController,
-        initialIndex: 2,
-        onTap: (index) {
-          if (index == 0) {
-            context.go('/home');
-          } else if (index == 1) {
-            context.go('/discussions');
-          }
-        },
       ),
     );
   }
