@@ -38,10 +38,17 @@ class _DiscussionsPageState extends ConsumerState<DiscussionsPage>
     WidgetsBinding.instance.addObserver(this);
     _socket = ref.read(socketServiceProvider);
     _scrollController.addListener(_onScroll);
-    // Fetch real conversations from backend.
+    // Fetch real conversations from backend. When the list is already known
+    // (cache or earlier visit), refresh it silently instead of replacing it
+    // with a full-screen spinner.
     Future.microtask(() {
       if (!mounted) return;
-      ref.read(conversationProvider.notifier).fetchAll();
+      final notifier = ref.read(conversationProvider.notifier);
+      if (ref.read(conversationProvider).conversations.isEmpty) {
+        notifier.fetchAll();
+      } else {
+        notifier.fetchAllSilently();
+      }
       _setupRealtime();
       _startVisibleRefresh();
     });

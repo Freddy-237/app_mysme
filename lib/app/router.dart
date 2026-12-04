@@ -45,29 +45,33 @@ final GoRouter appRouter = GoRouter(
       name: 'identity',
       builder: (context, state) => const IdentityScreen(),
     ),
-    // The three main tabs share one bottom bar. NoTransitionPage: switching
-    // tabs swaps the content instantly instead of sliding a new page in.
-    ShellRoute(
-      builder: (context, state, child) => MainTabShell(child: child),
-      routes: [
-        GoRoute(
-          path: RoutePaths.home,
-          name: 'home',
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: HomeScreen()),
-        ),
-        GoRoute(
-          path: RoutePaths.discussions,
-          name: 'discussions',
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: DiscussionsPage()),
-        ),
-        GoRoute(
-          path: RoutePaths.settings,
-          name: 'settings',
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: SettingsPage()),
-        ),
+    // The three main tabs share one bottom bar and are kept alive: switching
+    // tabs shows the page as it was, instantly, instead of rebuilding it.
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          MainTabShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: RoutePaths.home,
+            name: 'home',
+            builder: (context, state) => const HomeScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: RoutePaths.discussions,
+            name: 'discussions',
+            builder: (context, state) => const DiscussionsPage(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: RoutePaths.settings,
+            name: 'settings',
+            builder: (context, state) => const SettingsPage(),
+          ),
+        ]),
       ],
     ),
     GoRoute(
