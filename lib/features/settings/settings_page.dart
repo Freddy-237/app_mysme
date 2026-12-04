@@ -123,7 +123,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       children: [
                         _SettingsTile(
                           icon: Icons.star_outline_rounded,
-                          label: 'Mysme Premium',
+                          label: 'MystMe Premium',
                           trailing: const Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.primaryStart,
