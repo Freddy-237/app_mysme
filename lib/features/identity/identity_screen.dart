@@ -23,6 +23,7 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen>
   late AnimationController _controller;
   late Animation<double> _scale;
   bool _requestedIdentitySetup = false;
+  bool _autoSetupStarted = false;
 
   @override
   void initState() {
@@ -71,7 +72,14 @@ class _IdentityScreenState extends ConsumerState<IdentityScreen>
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
-    if (!auth.isAuthenticated && !auth.isLoading && !_requestedIdentitySetup) {
+    // Start the setup on its own once. After a failure, the error and the
+    // "Reessayer" button stay on screen: retrying automatically would loop
+    // forever on the loading screen when the server cannot be reached.
+    if (!auth.isAuthenticated &&
+        !auth.isLoading &&
+        !_requestedIdentitySetup &&
+        !_autoSetupStarted) {
+      _autoSetupStarted = true;
       Future.microtask(_ensureIdentityReady);
     }
 
