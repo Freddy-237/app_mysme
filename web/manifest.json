@@ -1,6 +1,6 @@
 {
-    "name": "mysme",
-    "short_name": "mysme",
+    "name": "MystMe",
+    "short_name": "MystMe",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

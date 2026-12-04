@@ -64,7 +64,7 @@ class _LinkCardState extends ConsumerState<LinkCard> {
         ? 'Chargement…'
         : hasError
             ? 'Erreur — appuie pour réessayer'
-            : (activeLink?.displayLink ?? 'mysme.link/...').toUpperCase();
+            : (activeLink?.displayLink ?? 'www.myst-me.com/c/...').toUpperCase();
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),

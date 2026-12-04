@@ -46,8 +46,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final avatarSeed = auth.avatarSeed ?? 'default';
     final activeLink = linkState.activeLink;
     final linkUrl =
-        activeLink != null ? activeLink.shareUrl(userName) : 'mysme.link/...';
-    final linkDisplay = activeLink?.displayLink ?? 'mysme.link/...';
+        activeLink != null ? activeLink.shareUrl(userName) : 'www.myst-me.com/c/...';
+    final linkDisplay = activeLink?.displayLink ?? 'www.myst-me.com/c/...';
 
     // One-time init of bio controller from auth state.
     if (!_bioInitialized && auth.bio != null) {
