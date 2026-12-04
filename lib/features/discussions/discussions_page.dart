@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:motion_tab_bar/MotionTabBarController.dart';
 import 'package:mysme/core/providers/providers.dart';
 import 'package:mysme/core/theme/app_colors.dart';
 import 'package:mysme/features/discussions/widgets/discussion_item.dart';
 import 'package:mysme/features/discussions/widgets/tab_selector.dart';
-import 'package:mysme/features/home/widgets/custom_bottom_nav.dart';
 
 part 'discussions_page_realtime.dart';
 part 'discussions_page_sections.dart';
@@ -22,11 +20,10 @@ class DiscussionsPage extends ConsumerStatefulWidget {
 }
 
 class _DiscussionsPageState extends ConsumerState<DiscussionsPage>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with WidgetsBindingObserver {
   int _selectedTab = 0;
   final ScrollController _scrollController = ScrollController();
   final List<String> _visibleConversationIds = [];
-  late MotionTabBarController _tabController;
   bool _realtimeSetup = false;
   Timer? _pollTimer;
   final Set<String> _joinedRooms = <String>{};
@@ -40,11 +37,6 @@ class _DiscussionsPageState extends ConsumerState<DiscussionsPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _socket = ref.read(socketServiceProvider);
-    _tabController = MotionTabBarController(
-      initialIndex: 1,
-      length: 3,
-      vsync: this,
-    );
     _scrollController.addListener(_onScroll);
     // Fetch real conversations from backend.
     Future.microtask(() {
@@ -72,7 +64,6 @@ class _DiscussionsPageState extends ConsumerState<DiscussionsPage>
     }
 
     _scrollController.dispose();
-    _tabController.dispose();
     super.dispose();
   }
 
@@ -187,17 +178,6 @@ class _DiscussionsPageState extends ConsumerState<DiscussionsPage>
             ),
           ),
         ],
-      ),
-      bottomNavigationBar: buildMotionTabBar(
-        controller: _tabController,
-        initialIndex: 1,
-        onTap: (index) {
-          if (index == 0) {
-            context.go('/home');
-          } else if (index == 2) {
-            context.go('/settings');
-          }
-        },
       ),
     );
   }
